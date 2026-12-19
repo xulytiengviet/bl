@@ -1,0 +1,24 @@
+{
+  "ok": true,
+  "checks": [
+    "all 243 T5 codes",
+    "B27 parity",
+    "TritLang VM policy and full T5 table",
+    "T5 transform roundtrip",
+    "dictionary roundtrip",
+    "archive roundtrip"
+  ],
+  "rawBytes": 17664,
+  "archiveBytes": 294,
+  "totalChunks": 1,
+  "uniqueChunks": 1,
+  "dedupChunks": 0,
+  "codecs": {
+    "brotli": 1
+  },
+  "backends": {
+    "cdc": "pinned-upstream",
+    "tritlang": "executed-vm",
+    "oracle": "pinned-self-test"
+  }
+}

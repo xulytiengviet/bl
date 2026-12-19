@@ -1,0 +1,5 @@
+// BL's canonical T5 kernel uses two trytes, the second with leading -.
+// For each five-digit code xyzuv, the host appends:
+// <pack("xyz") * radix * radix + pack("-uv")>;
+// Here xyz and uv are literal balanced trits, not variable names.
+let radix = pack("-0-");

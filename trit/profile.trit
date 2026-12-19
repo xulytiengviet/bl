@@ -1,0 +1,13 @@
+// BL policy executed by upstream TritLang JS VM (tritir/0.1).
+// Base27 digits: --- -> 0; --0 -> 1; --+ -> 2; -0- -> 3.
+let radix = pack("-0-");
+let five = radix * radix * radix * radix * radix;
+let min_block = 4096;
+let target_block = 16384;
+let max_block = 65536;
+let min_run = 8;
+<min_block>;
+<target_block>;
+<max_block>;
+<min_run>;
+<five>;

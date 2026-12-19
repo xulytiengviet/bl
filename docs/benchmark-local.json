@@ -1,0 +1,123 @@
+{
+  "node": "v24.24.0",
+  "platform": "linux",
+  "cases": [
+    {
+      "name": "repetitive",
+      "raw": 342500,
+      "bl": 1079,
+      "baseline": 1079,
+      "gzip": 1496,
+      "brotli": 137,
+      "savingPct": 99.68,
+      "dedup": 0,
+      "codecs": {
+        "brotli": 6
+      },
+      "packMs": 61.77,
+      "unpackMs": 2.31,
+      "roundtrip": true
+    },
+    {
+      "name": "varied",
+      "raw": 353890,
+      "bl": 4788,
+      "baseline": 4974,
+      "gzip": 7458,
+      "brotli": 3601,
+      "savingPct": 98.65,
+      "dedup": 0,
+      "codecs": {
+        "brotli": 2,
+        "dict-brotli": 5
+      },
+      "packMs": 89.75,
+      "unpackMs": 13.92,
+      "roundtrip": true
+    },
+    {
+      "name": "words",
+      "raw": 74498,
+      "bl": 14626,
+      "baseline": 14626,
+      "gzip": 13200,
+      "brotli": 13615,
+      "savingPct": 80.37,
+      "dedup": 0,
+      "codecs": {
+        "brotli": 2,
+        "deflate": 1
+      },
+      "packMs": 19.16,
+      "unpackMs": 0.66,
+      "roundtrip": true
+    },
+    {
+      "name": "duplicate",
+      "raw": 1061670,
+      "bl": 5048,
+      "baseline": 5234,
+      "gzip": 22374,
+      "brotli": 10803,
+      "savingPct": 99.52,
+      "dedup": 14,
+      "codecs": {
+        "brotli": 2,
+        "dict-brotli": 5
+      },
+      "packMs": 72.39,
+      "unpackMs": 10.54,
+      "roundtrip": true
+    },
+    {
+      "name": "shifted",
+      "raw": 707789,
+      "bl": 5205,
+      "baseline": 5391,
+      "gzip": 14927,
+      "brotli": 7204,
+      "savingPct": 99.26,
+      "dedup": 6,
+      "codecs": {
+        "brotli": 3,
+        "dict-brotli": 5
+      },
+      "packMs": 86.14,
+      "unpackMs": 8.28,
+      "roundtrip": true
+    },
+    {
+      "name": "tiny",
+      "raw": 14,
+      "bl": 206,
+      "baseline": 206,
+      "gzip": 34,
+      "brotli": 11,
+      "savingPct": -1371.43,
+      "dedup": 0,
+      "codecs": {
+        "brotli": 1
+      },
+      "packMs": 0.37,
+      "unpackMs": 0.08,
+      "roundtrip": true
+    },
+    {
+      "name": "opaque",
+      "raw": 131081,
+      "bl": 131335,
+      "baseline": 131335,
+      "gzip": 131141,
+      "brotli": 131086,
+      "savingPct": -0.19,
+      "dedup": 0,
+      "codecs": {
+        "raw": 6
+      },
+      "packMs": 7.47,
+      "unpackMs": 0.22,
+      "roundtrip": true
+    }
+  ],
+  "notes": "Synthetic fixture, non-archive gzip/brotli sums, full BL container overhead included. No claim of universal compression advantage."
+}

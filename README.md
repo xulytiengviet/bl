@@ -3,6 +3,21 @@
 
 BL là bộ nén thử nghiệm độc lập cho văn bản tiếng Việt và tài liệu đặc trưng. Lấy ý tưởng kiến trúc từ HyperFold (chunk theo nội dung, dedup, delta, codec thích ứng), không sao chép WASM, không dùng định dạng .hfold hay tính năng thương mại. Mục tiêu là chất lượng nén tốt nhất có thể trên corpus Việt, không phải định lý luôn thắng ZIP/Brotli.
 
+## Web BL — GitHub Pages
+
+Mở [BL Web](https://xulytiengviet.github.io/bl/) để kéo-thả hoặc chọn tài liệu, nén và tải .bl, giải nén tệp BLT1 và tải tệp gốc (hoặc tải tất cả thành ZIP). Toàn bộ tệp chỉ được xử lý trong RAM của Web Worker và bộ nhớ phiên trang; không upload HTTP, LocalStorage, IndexedDB, cookies, service worker hay analytics. Kết quả được giải phóng khỏi UI khi xóa, đổi chế độ hoặc rời trang; browser/OS tự quản lý RAM và tệp tải xuống do người dùng chọn. Không tuyên bố xóa RAM bảo mật.
+
+Web dùng cùng wire format BLT1, code codec sinh từ Node bằng `node scripts/build-web.mjs`. SHA-256 WebCrypto yêu cầu HTTPS/localhost. Trình duyệt phát hiện codec native DEFLATE/Brotli; nếu không có encoder, tự chọn các phương pháp còn khả dụng. Archive CLI có Brotli yêu cầu trình duyệt hỗ trợ Brotli decoder hoặc CLI. Không tải converter CVNSS hay VM upstream; dùng profile tham chiếu đã đối chiếu. Tổng tài liệu tối đa 64 MiB.
+
+```sh
+node scripts/build-web.mjs --check
+node --test tests/web.test.mjs
+# xem giao diện cục bộ tại http://localhost:8000
+python -m http.server 8000
+```
+
+GitHub Pages: Deploy from a branch → main → / (root). Các assets web cùng origin, không CDN.
+
 ## Ba bước
 1. **BL-Base:** gear CDC tự triển khai, SHA-256 dedup liên tệp, delta tiền tố/hậu tố với khối duy nhất trước đó, RAW/DEFLATE/Brotli. 
 2. **BL-Trit:** Base27 a-z + dấu cách -> 3 balanced trit -> đóng gói T5 (5 trit/byte); bảng VI-T5 232 ký tự (ASCII, chữ Việt có dấu, hoa/thường) và escape UTF-8; từ điển token nguyên bản, 243 mã T5 và escape. So sánh từng payload với baseline; nếu không nhỏ hơn, giữ codec nhị phân.

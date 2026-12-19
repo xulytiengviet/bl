@@ -34,3 +34,11 @@ jobs:
           path: upstream/tritlang
           persist-credentials: false
       - run: node tests/integration.mjs upstream/CDCABI/packages/npm/index.mjs upstream/tritlang/tritlang/core.mjs
+  web-roundtrip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm run test:web

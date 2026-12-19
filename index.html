@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="BL — Nén và giải nén tài liệu tiếng Việt ngay trên thiết bị với Base27 Lossless, không tải tệp lên máy chủ.">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src 'self' data:; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>BL — Nén tài liệu tiếng Việt</title>
+  <link rel="icon" href="web/favicon.png" type="image/png">
+  <link rel="stylesheet" href="web/style.css">
+  <script type="module" src="web/app.mjs"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="shell nav">
+    <a class="brand" href="./" aria-label="BL trang chủ"><span class="mark" aria-hidden="true"><b>BL</b><span>− 0 +</span></span><span><strong>Base27 Lossless</strong><small>Nén khả nghịch tiếng Việt</small></span></a>
+    <div class="nav-right"><span class="private-pill"><span class="dot"></span> Chạy trên thiết bị</span><a class="source-link" href="https://github.com/xulytiengviet/bl" target="_blank" rel="noopener noreferrer">Mã nguồn <span aria-hidden="true">↗</span></a></div>
+  </div>
+</header>
+<main class="shell">
+  <section class="intro">
+    <div><p class="eyebrow">BLT1 · VI-T5 · Base27</p><h1>Nén và giải nén tài liệu<br class="desktop-break"> tiếng Việt.</h1><p class="lead">Giữ nguyên từng byte, kể cả dấu tiếng Việt và định dạng tệp. Tất cả xử lý ngay trên thiết bị.</p></div>
+    <div class="privacy-detail"><span class="shield" aria-hidden="true">✓</span><div><strong>Không tải tệp lên máy chủ</strong><p>Không cookie, LocalStorage hay IndexedDB chứa tệp. Dữ liệu tác vụ chỉ ở RAM và tệp tải xuống do bạn chọn.</p></div></div>
+  </section>
+  <section class="workspace" aria-label="Công cụ BL">
+    <div class="tabs" role="tablist" aria-label="Chế độ xử lý">
+      <button class="tab active" id="tab-pack" role="tab" aria-selected="true" aria-controls="tool" type="button"><span aria-hidden="true">⇥</span> Nén tài liệu</button>
+      <button class="tab" id="tab-unpack" role="tab" aria-selected="false" aria-controls="tool" type="button"><span aria-hidden="true">⇤</span> Giải nén .bl</button>
+    </div>
+    <div id="tool" class="tool" role="tabpanel" aria-labelledby="tab-pack">
+      <div class="input-pane">
+        <div class="pane-head"><h2 id="input-title">Chọn tài liệu</h2><span id="limit" class="dim">Tối đa 64 MiB</span></div>
+        <label id="drop" class="dropzone" for="files">
+          <span class="drop-icon" aria-hidden="true"><span>+</span></span>
+          <strong id="drop-title">Kéo thả tệp vào đây</strong>
+          <span id="drop-description">Hoặc bấm để chọn một hoặc nhiều tệp</span>
+          <span class="select-caption">Chọn tệp</span>
+        </label>
+        <input type="file" id="files" class="visually-hidden" multiple accept=".txt,.md,.markdown,.csv,.tsv,.json,.jsonl,.xml,.html,.htm,.yaml,.yml,.srt,.vtt,.trit,.log,.tex,.rst,.ini,.toml,.pdf,.docx,.odt">
+        <p id="format-help" class="format-help">TXT, MD, CSV, TSV, JSON, XML, HTML, YAML, SRT, VTT, TRIT và các định dạng văn bản khác. PDF, DOCX, ODT được nén nguyên byte.</p>
+        <div id="list-box" class="file-list" hidden>
+          <div class="list-head"><strong id="selection-summary"></strong><button id="clear-selection" class="text-button" type="button">Xóa lựa chọn</button></div>
+          <ul id="selected-list" aria-label="Tệp đã chọn"></ul>
+        </div>
+        <div id="settings" class="settings">
+          <label for="archive-name">Tên tệp nén</label>
+          <div class="name-input"><input id="archive-name" type="text" value="tai-lieu" maxlength="150" autocomplete="off" spellcheck="false"><span>.bl</span></div>
+          <label for="mode">Chế độ nén</label>
+          <select id="mode"><option value="auto">Thích ứng — Base27, VI-T5 và codec tối ưu</option><option value="baseline">Cơ bản — RAW, DEFLATE/Brotli, dedup và delta</option></select>
+        </div>
+        <div class="actions"><button id="run" class="primary" type="button" disabled>Nén tài liệu <span aria-hidden="true">→</span></button><button id="cancel" type="button" class="secondary" hidden>Hủy tác vụ</button></div>
+        <div id="error" class="error" role="alert" hidden></div>
+        <div id="progress-box" class="progress-box" hidden><progress id="progress" value="0" max="100"></progress><div><span id="progress-label" role="status">Đang xử lý…</span><strong id="percent">0%</strong></div></div>
+      </div>
+      <div class="output-pane">
+        <div class="pane-head"><h2>Kết quả</h2><button id="clear-result" class="text-button" type="button" hidden>Xóa kết quả</button></div>
+        <div id="empty" class="empty"><div class="empty-icon" aria-hidden="true"><span>BL</span><i>✓</i></div><strong>Chưa có kết quả</strong><p id="empty-text">Chọn tệp rồi bấm Nén tài liệu để tạo archive BLT1.</p></div>
+        <div id="result" hidden>
+          <p class="verified"><span aria-hidden="true">✓</span> <strong id="verified-text">Đã kiểm tra SHA-256</strong></p>
+          <div class="stats"><div><small id="before-label">Dung lượng gốc</small><strong id="before">—</strong></div><div><small id="after-label">Dung lượng nén</small><strong id="after">—</strong></div></div>
+          <div class="saving" id="saving-box"><span>Tiết kiệm dung lượng</span><strong id="saving">—</strong></div>
+          <div class="meter" id="meter-box"><div id="meter"></div></div>
+          <div id="codec-info" class="codec-info"></div>
+          <div id="output-list" class="output-list" hidden></div>
+          <button id="download" class="download" type="button">Tải tệp .bl <span aria-hidden="true">↓</span></button>
+          <p class="result-note">Kết quả chỉ ở RAM trong phiên này. Bấm Xóa kết quả để giải phóng dữ liệu khỏi giao diện.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="details">
+    <article><span class="detail-sign">01 /</span><div><h3>Khả nghịch từng byte</h3><p>Không chuẩn hóa dấu, không đổi xuống dòng. Mỗi archive và tệp khôi phục đều được kiểm tra SHA-256.</p></div></article>
+    <article><span class="detail-sign">02 /</span><div><h3>Nén thích ứng</h3><p>Gear CDC, loại trùng lặp, delta, Base27/T5 và VI-T5. Chọn ứng viên nhỏ nhất trong các codec khả dụng.</p></div></article>
+    <article><span class="detail-sign">03 /</span><div><h3>Định dạng BLT1</h3><p>Tương thích BL CLI; tùy hỗ trợ Brotli/DEFLATE của trình duyệt. Tệp đã giải nén có thể tải riêng hoặc dạng ZIP.</p></div></article>
+  </section>
+  <p id="browser-info" class="browser-info" role="status">Đang kiểm tra khả năng của trình duyệt…</p>
+  <noscript><p class="error">Cần JavaScript để thực thi nén và giải nén ngay trên thiết bị.</p></noscript>
+</main>
+<footer class="shell footer"><span>BL · CVNSS4.0 / CDCABI / TritLang</span><a href="https://github.com/xulytiengviet/bl/blob/main/docs/FORMAT.md" target="_blank" rel="noopener noreferrer">Đặc tả BLT1 ↗</a></footer>
+</body>
+</html>

@@ -1,0 +1,43 @@
+# BL — Base27 Lossless v0.1.0
+**Nghiên cứu nén tài liệu tiếng Việt khả nghịch từng byte** · Long Ngo · 2026-12-19
+
+BL là bộ nén thử nghiệm độc lập cho văn bản tiếng Việt và tài liệu đặc trưng. Lấy ý tưởng kiến trúc từ HyperFold (chunk theo nội dung, dedup, delta, codec thích ứng), không sao chép WASM, không dùng định dạng .hfold hay tính năng thương mại. Mục tiêu là chất lượng nén tốt nhất có thể trên corpus Việt, không phải định lý luôn thắng ZIP/Brotli.
+
+## Ba bước
+1. **BL-Base:** gear CDC tự triển khai, SHA-256 dedup liên tệp, delta tiền tố/hậu tố với khối duy nhất trước đó, RAW/DEFLATE/Brotli. 
+2. **BL-Trit:** Base27 a-z + dấu cách -> 3 balanced trit -> đóng gói T5 (5 trit/byte); từ điển token UTF-8 nguyên bản, 243 mã T5 và escape. So sánh từng payload với baseline; nếu không nhỏ hơn, giữ codec nhị phân.
+3. **CDCABI + TritLang + CVNSS4.0:** backend JS của CDCABI được gọi thật khi chọn --cdc; chương trình TritLang `trit/profile.trit` và `trit/t5.trit` được thực thi trong VM upstream để sinh policy và bảng T5; converter audit-safe dùng tùy chọn để xếp hạng dictionary bằng CVNSS4.0. Không lấy cách giải mã canonical để thay văn bản gốc. Decoder độc lập với cả ba upstream.
+
+## Dùng ngay (Windows, Linux, macOS)
+Node.js 22+; không npm dependency, không cloud, không cài Python. 
+```sh
+node src/cli.mjs pack -o corpus.bl corpus.txt tai_lieu.md
+node src/cli.mjs list corpus.bl
+node src/cli.mjs verify corpus.bl
+node src/cli.mjs unpack corpus.bl -o restored
+npm test
+npm run bench
+```
+Pack cả thư mục chỉ với tệp được hỗ trợ; từ chối tệp lạ, symlink, đường dẫn nguy hiểm và ghi đè. Thư mục giải nén phải chưa tồn tại. Có kiểm tra SHA-256 archive và từng tệp; không phải chữ ký hay mã hóa.
+
+**Định dạng đầu vào:** TXT / MD / Markdown / CSV / TSV / JSON / JSONL / XML / HTML / YAML / SRT / VTT / TRIT / LOG / TEX / RST / INI / TOML. UTF-8 nghiêm ngặt (kể cả BOM), UTF-16 có BOM. Giữ nguyên newline, whitespace, chữ hoa/thường, dấu, NFC/NFD. Không kiểm định ngữ pháp từng định dạng.
+PDF, DOCX, ODT chỉ nhận như binary opaque với kiểm tra magic cơ bản; không bóc tách hay chuẩn hóa XML nội bộ, không đảm bảo PDF/DOCX/ODT hợp lệ. Không nhận exe, ảnh, âm thanh, video, zip tổng quát hoặc model. Đầu vào 64 MiB tổng cộng, tối đa 4.096 tệp và 32.768 tham chiếu khối. Không bảo toàn permission, timestamp hay cây thư mục rỗng.
+
+## Tích hợp upstream có pin
+- [CDCABI](https://github.com/xulytiengviet/CDCABI/tree/bf98704ac436be91fb0a480ce205486d954d99d5) `packages/npm/index.mjs`. 
+- [TritLang](https://github.com/xulytiengviet/tritlang/tree/ed6092d2f9c0592a3319d58be8d05b5c82511152) `tritlang/core.mjs` (JS VM, GPL-3.0-only).
+- CVNSS converter 5.0.0-audit-safe do người dùng cung cấp; khóa hash và selfTest trong [src/trit.mjs](src/trit.mjs).
+
+Tải hoặc clone đúng revision các upstream được phép dùng; trỏ đến file local (không tự tải, không xuất bản nguồn phụ thuộc). Có thể chạy offline.
+```sh
+node src/cli.mjs pack -o corpus.bl --cdc ../CDCABI/packages/npm/index.mjs --tritlang ../tritlang/tritlang/core.mjs --oracle "/path/to/authorized-converter.js" corpus.txt
+node tests/integration.mjs ../CDCABI/packages/npm/index.mjs ../tritlang/tritlang/core.mjs "/path/to/authorized-converter.js"
+```
+Cả ba tùy chọn được kiểm SHA-256, lỗi hash dừng; chỉ dùng file có quyền và tin cậy. Không có phụ thuộc khi giải nén. Node là host I/O, chunker, entropy, container: TritLang upstream chưa có API file nhị phân/codec tổng quát nên **chưa thể viết toàn bộ compressor bằng TritLang**. Không giả lập builtin hoặc tự tuyên bố có compiler native. CVNSS không có tính khả nghịch tổng quát nếu thiếu thông tin; dictionary lưu nguyên văn nên không cần đoán dấu/collision.
+
+## Kiểm toán và đo lường
+- `npm test` kiểm tra 243 mã T5, padding, roundtrip, NFC/NFD/BOM/UTF16, delta, dedup, phá hỏng tệp, giới hạn và path traversal.
+- `npm run bench` tạo dữ liệu có seed, đo dung lượng toàn container, so sánh với GZIP-9, Brotli-7 (tổng payload riêng từng tệp, không gồm archive metadata) và BL baseline. [Kết quả local](docs/benchmark-local.json). [Kiểm tra upstream local](docs/integration-local.json).
+- [Định dạng BLT1](docs/FORMAT.md), [lộ trình và quyền](docs/ROADMAP.md).
+
+BL v0.1 là nguyên mẫu: chưa streaming đa GB, chưa fuzz dài hạn, chưa audit độc lập, chưa native C/C++ hoặc WASM, chưa mã hóa, chưa chỉ mục truy vấn, chưa công nhận CDCABI LTS. Không tuyên bố "nén siêu cấp" khi chưa có benchmark corpus thực tế.

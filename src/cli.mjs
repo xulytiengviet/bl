@@ -3,7 +3,7 @@ import {readFileSync,writeFileSync,readdirSync,lstatSync,mkdirSync,rmSync,openSy
 import {resolve,basename,join} from 'node:path';
 import {pack,unpack,MAX_BYTES,MAX_FILES} from './codec.mjs';
 import {loadBackends} from './trit.mjs';
-const help=`BL 0.1 — nén tài liệu tiếng Việt, khả nghịch từng byte
+const help=`BL 0.1.1 — nén tài liệu tiếng Việt, khả nghịch từng byte
   node src/cli.mjs pack -o FILE.bl [--mode auto|baseline] [--cdc FILE.mjs] [--tritlang core.mjs] [--oracle converter.js] INPUT...
   node src/cli.mjs verify FILE.bl
   node src/cli.mjs list FILE.bl

@@ -1,11 +1,11 @@
-# BL — Base27 Lossless v0.1.0
+# BL — Base27 Lossless v0.1.1
 **Nghiên cứu nén tài liệu tiếng Việt khả nghịch từng byte** · Long Ngo · 2026-12-19
 
 BL là bộ nén thử nghiệm độc lập cho văn bản tiếng Việt và tài liệu đặc trưng. Lấy ý tưởng kiến trúc từ HyperFold (chunk theo nội dung, dedup, delta, codec thích ứng), không sao chép WASM, không dùng định dạng .hfold hay tính năng thương mại. Mục tiêu là chất lượng nén tốt nhất có thể trên corpus Việt, không phải định lý luôn thắng ZIP/Brotli.
 
 ## Ba bước
 1. **BL-Base:** gear CDC tự triển khai, SHA-256 dedup liên tệp, delta tiền tố/hậu tố với khối duy nhất trước đó, RAW/DEFLATE/Brotli. 
-2. **BL-Trit:** Base27 a-z + dấu cách -> 3 balanced trit -> đóng gói T5 (5 trit/byte); từ điển token UTF-8 nguyên bản, 243 mã T5 và escape. So sánh từng payload với baseline; nếu không nhỏ hơn, giữ codec nhị phân.
+2. **BL-Trit:** Base27 a-z + dấu cách -> 3 balanced trit -> đóng gói T5 (5 trit/byte); bảng VI-T5 232 ký tự (ASCII, chữ Việt có dấu, hoa/thường) và escape UTF-8; từ điển token nguyên bản, 243 mã T5 và escape. So sánh từng payload với baseline; nếu không nhỏ hơn, giữ codec nhị phân.
 3. **CDCABI + TritLang + CVNSS4.0:** backend JS của CDCABI được gọi thật khi chọn --cdc; chương trình TritLang `trit/profile.trit` và `trit/t5.trit` được thực thi trong VM upstream để sinh policy và bảng T5; converter audit-safe dùng tùy chọn để xếp hạng dictionary bằng CVNSS4.0. Không lấy cách giải mã canonical để thay văn bản gốc. Decoder độc lập với cả ba upstream.
 
 ## Dùng ngay (Windows, Linux, macOS)
@@ -35,9 +35,14 @@ node tests/integration.mjs ../CDCABI/packages/npm/index.mjs ../tritlang/tritlang
 ```
 Cả ba tùy chọn được kiểm SHA-256, lỗi hash dừng; chỉ dùng file có quyền và tin cậy. Không có phụ thuộc khi giải nén. Node là host I/O, chunker, entropy, container: TritLang upstream chưa có API file nhị phân/codec tổng quát nên **chưa thể viết toàn bộ compressor bằng TritLang**. Không giả lập builtin hoặc tự tuyên bố có compiler native. CVNSS không có tính khả nghịch tổng quát nếu thiếu thông tin; dictionary lưu nguyên văn nên không cần đoán dấu/collision.
 
+## VI-T5 — bảng ký tự tiếng Việt
+232 ký tự đã được định nghĩa cố định: ASCII printable + TAB/LF/CR + nguyên âm tiếng Việt có dấu và Đ/đ. Mỗi ký tự trong bảng ánh xạ đúng 5 trit (một byte 0..231). Mã 243 dành cho chuỗi byte gốc ngoài bảng; 232..242 chưa dùng. Không bỏ dấu, không NFC hóa dữ liệu nguồn. Ký tự decomposed và ngoại ngữ dùng escape hoặc codec phù hợp. Bảng VI-T5 là profile riêng của BL, không thay thế alphabet B27 của CDCABI.
+
+Kết quả mẫu TSV (353.890 B): baseline 4.974 B, BL auto 4.529 B (giảm thêm 8,95% so với baseline). Mẫu 3 bản sao: 1.061.670 B → 4.789 B (99,55% tiết kiệm gồm dedup). Đây là dữ liệu tổng hợp, không phải corpus đại diện; Brotli độc lập có thể thắng với tài liệu đơn lẻ.
+
 ## Kiểm toán và đo lường
 - `npm test` kiểm tra 243 mã T5, padding, roundtrip, NFC/NFD/BOM/UTF16, delta, dedup, phá hỏng tệp, giới hạn và path traversal.
 - `npm run bench` tạo dữ liệu có seed, đo dung lượng toàn container, so sánh với GZIP-9, Brotli-7 (tổng payload riêng từng tệp, không gồm archive metadata) và BL baseline. [Kết quả local](docs/benchmark-local.json). [Kiểm tra upstream local](docs/integration-local.json).
 - [Định dạng BLT1](docs/FORMAT.md), [lộ trình và quyền](docs/ROADMAP.md).
 
-BL v0.1 là nguyên mẫu: chưa streaming đa GB, chưa fuzz dài hạn, chưa audit độc lập, chưa native C/C++ hoặc WASM, chưa mã hóa, chưa chỉ mục truy vấn, chưa công nhận CDCABI LTS. Không tuyên bố "nén siêu cấp" khi chưa có benchmark corpus thực tế.
+BL v0.1.1 là nguyên mẫu: chưa streaming đa GB, chưa fuzz dài hạn, chưa audit độc lập, chưa native C/C++ hoặc WASM, chưa mã hóa, chưa chỉ mục truy vấn, chưa công nhận CDCABI LTS. Không tuyên bố "nén siêu cấp" khi chưa có benchmark corpus thực tế.

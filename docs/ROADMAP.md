@@ -1,5 +1,5 @@
 # BL development gates
-- v0.1: original chunker, reference decoder, adaptive codec, executable TritLang policy/T5, optional real CDCABI / CVNSS oracle, local tests.
+- v0.1.1: VI-T5 fixed Vietnamese alphabet, original chunker, reference decoder, adaptive codec, executable TritLang policy/T5, optional real CDCABI / CVNSS oracle, local tests.
 - v0.2: purpose-built reversible CVNSS token transform (explicit exception sidecar, no oracle dependency for restore), Unicode syllable corpus, dictionary with smaller ternary widths, entropy coding study and ablation, compare t5 vs UTF-8 vs zstd/7z.
 - v0.3: C/C++ decoder, bounded streaming, random access and query.
 - v0.4: extend TritLang with binary IO and compression FFI after upstream approval; move more codec logic into DSL, verify VM/native parity.

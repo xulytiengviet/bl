@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import {loadBackends,internal,alphabet} from '../src/trit.mjs';
-import {pack,unpack,t5Encode,t5Decode,dictEncode,dictDecode} from '../src/codec.mjs';
+import {pack,unpack,t5Encode,t5Decode,dictEncode,dictDecode,vietEncode,vietDecode} from '../src/codec.mjs';
 const [cdc,tritlang,oracle]=process.argv.slice(2);
 if(!cdc||!tritlang)throw Error('usage: node tests/integration.mjs CDCABI-index.mjs TritLang-core.mjs [oracle.js]');
 const backend=await loadBackends({cdc,tritlang,oracle});
 const raw=Buffer.from('tieng viet base27 '.repeat(256)+'Tôi yêu tiếng Việt. sẽ hề mồ mộ võ!\n'.repeat(256));
 assert.deepEqual(t5Decode(t5Encode(raw,backend),raw.length),raw);
+assert.deepEqual(vietDecode(vietEncode(raw,backend),raw.length),raw);
 const dictionary=dictEncode(raw,backend);assert.deepEqual(dictDecode(dictionary,raw.length),raw);
 assert.deepEqual(backend.abi.base27Encode(alphabet),internal.base27Encode(alphabet));
 const {archive,stats}=pack([{name:'vi.txt',data:raw}],{backends:backend});
 assert.deepEqual(unpack(archive).files[0].data,raw);
-console.log(JSON.stringify({ok:true,checks:['all 243 T5 codes','B27 parity','TritLang VM policy and full T5 table','T5 transform roundtrip','dictionary roundtrip','archive roundtrip'],...stats},null,2));
+console.log(JSON.stringify({ok:true,checks:['all 243 T5 codes','B27 parity','TritLang VM policy and full T5 table','T5 transform roundtrip','VI-T5 roundtrip','dictionary roundtrip','archive roundtrip'],...stats},null,2));

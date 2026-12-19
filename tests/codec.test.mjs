@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash,randomBytes} from 'node:crypto';
-import {pack,unpack,t5Encode,t5Decode,dictEncode,dictDecode,deltaEncode,deltaDecode,chunks} from '../src/codec.mjs';
+import {pack,unpack,t5Encode,t5Decode,dictEncode,dictDecode,deltaEncode,deltaDecode,chunks,vietEncode,vietDecode,viAlphabet} from '../src/codec.mjs';
 import {loadBackends,internal,alphabet} from '../src/trit.mjs';
 const input=(name,text)=>({name,data:Buffer.isBuffer(text)?text:Buffer.from(text)});
 const pair=async files=>{const b=pack(files);const u=unpack(b.archive);assert.equal(u.files.length,files.length);for(const f of files)assert.deepEqual(u.files.find(x=>x.name===f.name).data,f.data);return b};
@@ -62,4 +62,13 @@ test('corrupt archive; forged checksums; unknown codec; truncation',()=>{
 test('format deterministic and chunk caps',()=>{
  const f=[input('a.txt','a '.repeat(80000))];assert.deepEqual(pack(f).archive,pack(f).archive);
  const buffers=[...chunks(f[0].data)];assert.ok(buffers.every(b=>b.length<=65536));assert.deepEqual(Buffer.concat(buffers),f[0].data);
+});
+
+test('VI-T5 fixed alphabet and escapes: accents, decomposed and non-Vietnamese',async()=>{
+ const be=await loadBackends();
+ const s=viAlphabet.join('')+'\r\nTôi yêu tiếng Việt. '+ 'tiếng Việt'.normalize('NFD')+'\u0000漢字😀';
+ const raw=Buffer.from(s), enc=vietEncode(raw,be);
+ assert.ok(viAlphabet.length<=243);assert.equal(new Set(viAlphabet).size,viAlphabet.length);
+ assert.ok(enc.length<raw.length);assert.deepEqual(vietDecode(enc,raw.length),raw);
+ assert.throws(()=>vietDecode(Buffer.of(244),1));assert.throws(()=>vietDecode(enc,raw.length-1));
 });

@@ -74,6 +74,32 @@ export function t5Decode(data,n){
   else out.push(r.take(count));total+=count}
  if(total!==n)fail('T5 original length');return Buffer.concat(out,total);
 }
+// Fixed Vietnamese character alphabet, no normalization of input.
+// Printable ASCII + TAB/LF/CR + Vietnamese precomposed vowels and stroked d.
+const viLower='aàáảãạăằắẳẵặâầấẩẫậeèéẻẽẹêềếểễệiìíỉĩịoòóỏõọôồốổỗộơờớởỡợuùúủũụưừứửữựyỳýỷỹỵđ';
+export const viAlphabet=Object.freeze([...new Set([...Array.from({length:95},(_,i)=>String.fromCharCode(i+32)), '\t','\n','\r',...viLower,...viLower.toUpperCase()])]);
+if(viAlphabet.length>243)fail('VI-T5 alphabet');
+const viMap=new Map(viAlphabet.map((c,i)=>[c,i]));
+// Each known scalar maps to one canonical T5 byte. Code 243 denotes original UTF-8 literal(s).
+export function vietEncode(raw,backend){
+ let s;try{s=utf8.decode(raw)}catch{return null}
+ if(!Buffer.from(s).equals(raw))return null;
+ const out=[];let literal=[],len=0;
+ const flush=()=>{if(len){out.push(Buffer.of(243),varint(len),Buffer.concat(literal,len));literal=[];len=0}};
+ for(const c of s){const id=viMap.get(c);if(id!==undefined){flush();out.push(Buffer.of(backend.table[id]))}
+  else{const b=Buffer.from(c);literal.push(b);len+=b.length}}
+ flush();return Buffer.concat(out);
+}
+const viBytes=viAlphabet.map(c=>Buffer.from(c));
+export function vietDecode(data,n){
+ const r=new Reader(data),out=[];let total=0;
+ while(r.left){const id=r.byte();let b;
+  if(id===243){const len=r.v();if(!len||len>n-total)fail('VI-T5 literal length');b=r.take(len)}
+  else{if(id>=viBytes.length)fail('VI-T5 ID');b=viBytes[id]}
+  total+=b.length;if(total>n)fail('VI-T5 expansion');out.push(b)
+ }
+ if(total!==n)fail('VI-T5 output length');return Buffer.concat(out,total);
+}
 // Exact original UTF-8 tokens are stored once; index is canonical T5 (0..242).
 // Optional oracle is a ranking hint only, never a source of reconstructed text.
 export function dictEncode(raw,backend){
@@ -120,7 +146,7 @@ export function deltaDecode(b,n,base){
 }
 const compress=(b,kind)=>kind===1?deflateRawSync(b,{level:9}):brotliCompressSync(b,{params:{[Z.BROTLI_PARAM_QUALITY]:7}});
 function decompress(b,k,cap){if(k===1)return inflateRawSync(b,{maxOutputLength:Math.max(cap,1)});if(k===2)return brotliDecompressSync(b,{maxOutputLength:Math.max(cap,1)});fail('codec')}
-export const modes=['raw','deflate','brotli','t5-deflate','t5-brotli','dict-deflate','dict-brotli','delta-deflate','delta-brotli','t5-raw','dict-raw','delta-raw'];
+export const modes=['raw','deflate','brotli','t5-deflate','t5-brotli','dict-deflate','dict-brotli','delta-deflate','delta-brotli','t5-raw','dict-raw','delta-raw','vi-t5-deflate','vi-t5-brotli','vi-t5-raw'];
 const baseBackend={abi:internal,table:Uint8Array.from({length:243},(_,i)=>i),profile:defaultProfile,cvnss:null,evidence:{cdc:'internal-compatible',tritlang:'reference-profile',oracle:'off'}};
 function choose(raw,prev,kind,options){
  let best={mode:0,b:raw};
@@ -129,7 +155,7 @@ function choose(raw,prev,kind,options){
  if(prev){const d=deltaEncode(raw,prev);if(d){consider(11,d);consider(7,compress(d,1));consider(8,compress(d,2))}}
  if(options.mode!=='baseline'&&kind!=='opaque'){
   const t=t5Encode(raw,options.backends);consider(9,t);consider(3,compress(t,1));consider(4,compress(t,2));
-  if(kind==='utf8'){const d=dictEncode(raw,options.backends);if(d){consider(10,d);consider(5,compress(d,1));consider(6,compress(d,2))}}
+  if(kind==='utf8'){const vi=vietEncode(raw,options.backends);if(vi){consider(14,vi);consider(12,compress(vi,1));consider(13,compress(vi,2))}const d=dictEncode(raw,options.backends);if(d){consider(10,d);consider(5,compress(d,1));consider(6,compress(d,2))}}
  }
  return best;
 }
@@ -144,6 +170,8 @@ function decode(mode,b,n,prev){
  case 9:out=t5Decode(b,n);break;
  case 10:out=dictDecode(b,n);break;
  case 11:out=deltaDecode(b,n,prev);break;
+ case 12:case 13:out=vietDecode(decompress(b,mode-11,MAX_TRANSFORM),n);break;
+ case 14:out=vietDecode(b,n);break;
  default:fail('unknown codec');
  }
  if(out.length!==n)fail('chunk decoded size');return out;

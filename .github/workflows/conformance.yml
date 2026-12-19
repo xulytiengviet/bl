@@ -14,3 +14,23 @@ jobs:
           node-version: ${{ matrix.node }}
       - run: npm test
       - run: npm run bench
+  pinned-upstream:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/checkout@v4
+        with:
+          repository: xulytiengviet/CDCABI
+          ref: bf98704ac436be91fb0a480ce205486d954d99d5
+          path: upstream/CDCABI
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: xulytiengviet/tritlang
+          ref: ed6092d2f9c0592a3319d58be8d05b5c82511152
+          path: upstream/tritlang
+          persist-credentials: false
+      - run: node tests/integration.mjs upstream/CDCABI/packages/npm/index.mjs upstream/tritlang/tritlang/core.mjs

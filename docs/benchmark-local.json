@@ -5,34 +5,34 @@
     {
       "name": "repetitive",
       "raw": 342500,
-      "bl": 1079,
+      "bl": 1037,
       "baseline": 1079,
       "gzip": 1496,
       "brotli": 137,
-      "savingPct": 99.68,
+      "savingPct": 99.7,
       "dedup": 0,
       "codecs": {
-        "brotli": 6
+        "vi-t5-brotli": 2,
+        "brotli": 4
       },
-      "packMs": 61.77,
-      "unpackMs": 2.31,
+      "packMs": 91.53,
+      "unpackMs": 14.95,
       "roundtrip": true
     },
     {
       "name": "varied",
       "raw": 353890,
-      "bl": 4788,
+      "bl": 4529,
       "baseline": 4974,
       "gzip": 7458,
       "brotli": 3601,
-      "savingPct": 98.65,
+      "savingPct": 98.72,
       "dedup": 0,
       "codecs": {
-        "brotli": 2,
-        "dict-brotli": 5
+        "vi-t5-brotli": 7
       },
-      "packMs": 89.75,
-      "unpackMs": 13.92,
+      "packMs": 149.52,
+      "unpackMs": 47.35,
       "roundtrip": true
     },
     {
@@ -48,58 +48,56 @@
         "brotli": 2,
         "deflate": 1
       },
-      "packMs": 19.16,
-      "unpackMs": 0.66,
+      "packMs": 20.79,
+      "unpackMs": 0.61,
       "roundtrip": true
     },
     {
       "name": "duplicate",
       "raw": 1061670,
-      "bl": 5048,
+      "bl": 4789,
       "baseline": 5234,
       "gzip": 22374,
       "brotli": 10803,
-      "savingPct": 99.52,
+      "savingPct": 99.55,
       "dedup": 14,
       "codecs": {
-        "brotli": 2,
-        "dict-brotli": 5
+        "vi-t5-brotli": 7
       },
-      "packMs": 72.39,
-      "unpackMs": 10.54,
+      "packMs": 221.45,
+      "unpackMs": 19.73,
       "roundtrip": true
     },
     {
       "name": "shifted",
       "raw": 707789,
-      "bl": 5205,
+      "bl": 4918,
       "baseline": 5391,
       "gzip": 14927,
       "brotli": 7204,
-      "savingPct": 99.26,
+      "savingPct": 99.31,
       "dedup": 6,
       "codecs": {
-        "brotli": 3,
-        "dict-brotli": 5
+        "vi-t5-brotli": 8
       },
-      "packMs": 86.14,
-      "unpackMs": 8.28,
+      "packMs": 114.46,
+      "unpackMs": 19.99,
       "roundtrip": true
     },
     {
       "name": "tiny",
       "raw": 14,
-      "bl": 206,
+      "bl": 205,
       "baseline": 206,
       "gzip": 34,
       "brotli": 11,
-      "savingPct": -1371.43,
+      "savingPct": -1364.29,
       "dedup": 0,
       "codecs": {
-        "brotli": 1
+        "vi-t5-raw": 1
       },
-      "packMs": 0.37,
-      "unpackMs": 0.08,
+      "packMs": 0.44,
+      "unpackMs": 0.06,
       "roundtrip": true
     },
     {
@@ -114,8 +112,8 @@
       "codecs": {
         "raw": 6
       },
-      "packMs": 7.47,
-      "unpackMs": 0.22,
+      "packMs": 6.77,
+      "unpackMs": 0.21,
       "roundtrip": true
     }
   ],
